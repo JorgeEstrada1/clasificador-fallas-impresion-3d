@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía 3D · Monitor de fallas de impresión</title>
+<script src="/static/chart.umd.js"></script>
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(/static/fonts/barlow-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:500;src:url(/static/fonts/barlow-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(/static/fonts/barlow-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow SC";font-weight:600;src:url(/static/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{--fondo:#E9EDF1;--panel:#fff;--tinta:#16202C;--suave:#5B6878;--linea:#D5DBE2;--riel:#16202C;--riel2:#223041;--acento:#2447D6;
+  --good:#0B8A6F;--warn:#B87A00;--bad:#CB3A2A;--accent:var(--acento);--mute:var(--suave);--line:var(--linea)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.45 Barlow,"Segoe UI",Roboto,Arial,sans-serif;display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+
+/* Riel lateral */
+.riel{background:var(--riel);color:#DCE3EB;padding:22px 14px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}
+.marca{display:flex;align-items:center;gap:11px;padding:0 8px}
+.marca svg{flex:none}
+.marca b{font:600 21px/1 "Barlow SC",Barlow,sans-serif;letter-spacing:.01em;color:#fff;display:block}
+.marca span{font-size:12.5px;color:#93A2B4}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:11px;border:0;background:none;padding:10px;border-radius:6px;color:#B4C0CE;cursor:pointer;text-align:left;font-weight:500}
+nav button svg{flex:none;opacity:.8}
+nav button:hover{background:var(--riel2);color:#fff}
+nav button.on{background:#fff;color:var(--riel)}
+nav button.on svg{opacity:1}
+.pie{margin-top:auto;font-size:12.5px;color:#93A2B4;padding:0 8px;line-height:1.5}
+.pie a{color:#DCE3EB}
+.estado{display:flex;align-items:center;gap:8px;font-size:13px;color:#DCE3EB;margin-bottom:10px}
+.estado i{width:9px;height:9px;border-radius:50%;background:#7C8A9B;flex:none}
+.estado.ok i{background:#35C59F}.estado.mal i{background:#F0705F}
+
+/* Área de trabajo */
+.area{min-width:0}
+.barra{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:22px 30px 6px}
+.barra h1{font:600 28px/1.1 "Barlow SC",Barlow,sans-serif;margin:0}
+.barra p{margin:0;color:var(--suave)}
+main{padding:14px 30px 40px;max-width:1360px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.g2e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:6px;padding:18px}
+.card h2{font-size:15px;margin:0 0 12px;font-weight:600}
+.kpi{padding:16px 18px}.kpi .v{font:600 34px/1 "Barlow SC",Barlow,sans-serif;font-variant-numeric:tabular-nums}.kpi .l{color:var(--suave);font-size:13.5px;margin-top:6px}
+.btn{background:var(--acento);color:#fff;border:1px solid var(--acento);border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+.btn:hover{background:#1B37AD}
+.btn.sec{background:#fff;color:var(--tinta);border-color:var(--linea)}.btn.sec:hover{border-color:var(--tinta);background:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;background:var(--fondo);border-radius:6px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:4px;cursor:pointer;color:var(--suave);font-weight:500}
+.seg button.on{background:#fff;color:var(--tinta);box-shadow:0 0 0 1px var(--linea)}
+
+/* Visor */
+.visor{position:relative;background:#0F1620;border-radius:6px;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.visor video,.visor img{max-width:100%;max-height:100%;display:none}
+.visor .ph{color:#93A2B4;text-align:center;padding:24px;max-width:36ch}
+.visor .hud{position:absolute;left:12px;top:12px;display:none;align-items:center;gap:8px;background:rgba(15,22,32,.82);color:#fff;padding:6px 10px;border-radius:4px;font-weight:600;font-variant-numeric:tabular-nums}
+.visor .hud i{width:9px;height:9px;border-radius:50%;background:var(--good)}
+.visor.alarma{box-shadow:0 0 0 4px var(--bad)}
+.visor.alarma .hud i{background:var(--bad)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ctl input[type=text],.ctl select{padding:7px 9px;border:1px solid var(--linea);border-radius:6px;background:#fff}
+.ejs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.ejs img{height:70px;border-radius:4px;cursor:pointer;border:2px solid transparent}.ejs img:hover{border-color:var(--acento)}
+
+/* Lectura */
+.lectura{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.prob{font:600 76px/.9 "Barlow SC",Barlow,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.prob small{font-size:34px;margin-left:4px}
+.veredicto{font-weight:600;font-size:17px}
+.badge{display:inline-block;padding:3px 9px;border-radius:4px;font-weight:600;font-size:13px;color:#fff}
+.b-BAJO{background:var(--good)}.b-MEDIO{background:var(--warn)}.b-ALTO{background:var(--bad)}
+.bar{position:relative;height:10px;background:var(--fondo);border-radius:5px;margin:18px 0 8px}
+.bar .fill{height:100%;border-radius:5px;transition:width .35s ease,background-color .35s}
+.bar .th{position:absolute;top:-6px;width:2px;height:22px;background:var(--tinta)}
+.aviso{border-left:3px solid var(--warn);background:#FBF3DF;padding:7px 10px;margin:8px 0 0;border-radius:0 4px 4px 0}
+/* Regla de persistencia: las 5 últimas capturas */
+.pers{margin-top:18px;padding-top:16px;border-top:1px solid var(--linea)}
+.pers .fila{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.celdas{display:flex;gap:6px}
+.celdas i{width:34px;height:34px;border-radius:4px;background:var(--fondo);border:1px solid var(--linea);transition:background-color .25s,border-color .25s}
+.celdas i.si{background:var(--bad);border-color:var(--bad)}.celdas i.no{background:#B9C3CE;border-color:#B9C3CE}
+.pers b{font-weight:600}
+.pers.alarma b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:middle}
+th{color:var(--suave);font-weight:500;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td img{height:44px;border-radius:4px;display:block}
+.scroll{max-height:470px;overflow:auto}
+.cm{display:grid;grid-template-columns:96px 1fr 1fr;gap:4px;font-variant-numeric:tabular-nums}
+.cm div{padding:14px;text-align:center;border-radius:4px}.cm .h{color:var(--suave);font-size:13px;padding:6px}
+.muted{color:var(--suave);font-size:13.5px}.cv{position:relative;width:100%}
+.cab{display:flex;align-items:center;gap:8px;margin-bottom:10px}.cab h2{margin:0}.cab .btn{padding:5px 12px;font-size:14px}.cab .btn:first-of-type{margin-left:auto}
+@media(max-width:980px){body{grid-template-columns:1fr}.riel{position:static;height:auto;flex-direction:row;align-items:center;gap:14px;padding:10px 14px;flex-wrap:wrap}
+  nav{flex-direction:row;flex-wrap:wrap}.pie{margin:0}.pie .nota{display:none}.g2,.g2e,.g4{grid-template-columns:1fr}.barra,main{padding-left:16px;padding-right:16px}.prob{font-size:60px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="riel">
+  <div class="marca">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="6" fill="#2447D6"/><path d="M8 23h18M10 18.5h14M12 14h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M17 5v4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div><b>Vigía 3D</b><span>Monitor de fallas</span></div>
+  </div>
+  <nav>
+    <button class="on" data-t="vivo" data-h="Monitoreo en vivo" data-s="Analiza una foto, un video o la cámara que apunta a la impresora."><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="4" width="11" height="10" rx="1.5"/><path d="M12.5 8l4-2.5v7l-4-2.5"/></svg>Monitoreo en vivo</button>
+    <button data-t="hist" data-h="Historial de predicciones" data-s="Todas las imágenes analizadas por el servicio."><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5h12M3 9h12M3 13.5h12"/></svg>Historial</button>
+    <button data-t="mod" data-h="Métricas del modelo" data-s="Cómo se entrenó el modelo y qué tan bien funciona."><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 15.5v-5M7 15.5v-9M11.5 15.5v-6M16 15.5v-13"/></svg>Métricas del modelo</button>
+    <button data-t="lote" data-h="Predicción por lote" data-s="Analiza varias imágenes de una vez."><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="10" y="2" width="6" height="6" rx="1"/><rect x="2" y="10" width="6" height="6" rx="1"/><rect x="10" y="10" width="6" height="6" rx="1"/></svg>Predicción por lote</button>
+  </nav>
+  <div class="pie">
+    <div class="estado" id="estado"><i></i><span>Conectando…</span></div>
+    <div class="nota">Trabajo final del Diplomado en IA y Ciencia de Datos, UCB San Pablo.<br><a href="/docs" target="_blank" rel="noopener">Documentación de la API</a></div>
+  </div>
+</aside>
+<div class="area">
+<div class="barra"><h1 id="titulo">Monitoreo en vivo</h1><p id="bajada">Analiza una foto, un video o la cámara que apunta a la impresora.</p></div>
+<main>
+<section class="tab on" id="vivo">
+  <div class="grid g2">
+    <div class="card">
+      <div class="seg" id="fuente"><button class="on" data-f="foto">Foto</button><button data-f="video">Archivo de video</button><button data-f="camara">Cámara</button></div>
+      <div class="visor" id="visor"><video id="vid" playsinline muted></video><img id="img" alt="Imagen analizada"><div class="hud" id="hud"><i></i><span id="hudTxt"></span></div><div class="ph" id="ph">Sube una foto de la pieza, carga un video de la impresión o conecta la cámara que apunta a la impresora.</div></div>
+      <div class="ctl">
+        <input type="file" id="archivo" accept="image/*" hidden><input type="file" id="archivoVideo" accept="video/mp4,video/webm,.mp4,.webm" hidden>
+        <button class="btn" id="btnAccion">Elegir foto</button>
+        <button class="btn sec" id="btnParar" disabled>Detener</button>
+        <label class="muted">Analizar cada <select id="intervalo"><option value="1000">1 s</option><option value="2000" selected>2 s</option><option value="5000">5 s</option></select></label>
+        <label class="muted">Impresora <input type="text" id="impresora" value="Bambu Lab A1" size="14" list="impresoras"></label>
+        <datalist id="impresoras"><option value="Bambu Lab A1"><option value="Bambu Lab A1 mini"></datalist>
+      </div>
+      <p class="muted" style="margin:14px 0 6px">Imágenes de ejemplo del conjunto de prueba. Haz clic en una para analizarla.</p>
+      <div class="ejs" id="ejs"></div>
+    </div>
+    <div class="card">
+      <h2>Lectura actual</h2>
+      <div id="res"><p class="muted">Aún no se analizó ninguna imagen.</p></div>
+      <div id="alarma"></div>
+      <h2 style="margin-top:20px">Probabilidad de falla de las últimas capturas</h2>
+      <div class="cv" style="height:170px"><canvas id="chVivo"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="hist">
+  <div class="grid g4" id="kpisHist"></div>
+  <div class="card" style="margin-top:16px"><h2>Probabilidad de falla de las últimas predicciones</h2><div class="cv" style="height:220px"><canvas id="chHist"></canvas></div></div>
+  <div class="card" style="margin-top:16px">
+    <div class="cab"><h2>Registro</h2><button class="btn sec" id="btnCsv">Descargar CSV</button><button class="btn sec" id="btnBorrar">Borrar historial</button></div>
+    <div class="scroll"><table id="tblHist"></table></div>
+  </div>
+</section>
+
+<section class="tab" id="mod">
+  <div class="grid g4" id="kpisMod"></div>
+  <div class="grid g2e" style="margin-top:16px">
+    <div class="card"><h2>Métricas por conjunto (umbral <span id="umb"></span>)</h2><table id="tblMet"></table><p class="muted" id="infoMod"></p></div>
+    <div class="card"><h2>Matriz de confusión del conjunto de prueba</h2><div class="cm" id="cm"></div></div>
+  </div>
+  <div class="grid g2e" style="margin-top:16px">
+    <div class="card"><h2>Curvas de aprendizaje (pérdida por época)</h2><div class="cv" style="height:280px"><canvas id="chLC"></canvas></div></div>
+    <div class="card"><h2>Comparación de modelos (F1)</h2><div class="cv" style="height:280px"><canvas id="chBase"></canvas></div></div>
+  </div>
+  <div class="grid g2e" style="margin-top:16px">
+    <div class="card"><h2>Curva ROC (prueba)</h2><div class="cv" style="height:280px"><canvas id="chROC"></canvas></div></div>
+    <div class="card"><h2>Exactitud por tipo de falla (prueba)</h2><div class="cv" style="height:280px"><canvas id="chTipo"></canvas></div></div>
+  </div>
+  <div class="grid g2e" style="margin-top:16px">
+    <div class="card"><h2>Hiperparámetros del modelo final</h2><table id="tblHp"></table></div>
+    <div class="card"><h2>Dataset</h2><table id="tblDs"></table></div>
+  </div>
+</section>
+
+<section class="tab" id="lote">
+  <div class="card">
+    <p class="muted" style="margin-top:0">Selecciona varias imágenes (JPG, PNG o WEBP; máximo 100). Cada una se analiza y se guarda en el historial.</p>
+    <div class="ctl"><input type="file" id="lotes" accept="image/*" multiple><button class="btn" id="btnLote">Procesar imágenes</button>
+      <button class="btn sec" id="btnLoteEj">Usar las imágenes de ejemplo</button></div>
+    <div id="resLote" style="margin-top:14px"></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = (x, d = 3) => x == null ? '—' : Number(x).toFixed(d).replace('.', ',');
+const pct = x => x == null ? '—' : (x * 100).toFixed(1).replace('.', ',') + ' %';
+Chart.defaults.maintainAspectRatio = false; Chart.defaults.font.family = 'Barlow, Segoe UI, Roboto, Arial, sans-serif'; Chart.defaults.font.size = 13; Chart.defaults.color = '#5B6878'; Chart.defaults.borderColor = '#E3E8ED'; Chart.defaults.plugins.legend.labels.usePointStyle = true; Chart.defaults.plugins.legend.labels.pointStyle = 'line'; Chart.defaults.elements.point.radius = 2;
+let INFO = null, charts = {}, fuente = 'foto', timer = null, flujo = null, recientes = [], ocupado = false;
+const colorP = p => p >= INFO.umbral ? '#CB3A2A' : p >= INFO.umbral / 2 ? '#B87A00' : '#0B8A6F';
+const es1 = x => x.toFixed(1).replace('.', ',');
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === b.dataset.t));
+  $('#titulo').textContent = b.dataset.h; $('#bajada').textContent = b.dataset.s;
+  if (b.dataset.t === 'hist') cargarHist();
+  if (b.dataset.t === 'mod') pintarModelo();
+});
+
+// ---------- Monitoreo en vivo ----------
+const vid = $('#vid'), img = $('#img');
+function mostrar(el) { vid.style.display = el === 'vid' ? 'block' : 'none'; img.style.display = el === 'img' ? 'block' : 'none'; $('#ph').style.display = el ? 'none' : 'block'; if (!el) $('#hud').style.display = 'none'; }
+function detener() {
+  clearInterval(timer); timer = null; vid.pause();
+  if (flujo) { flujo.getTracks().forEach(t => t.stop()); flujo = null; vid.srcObject = null; }
+  $('#btnParar').disabled = true;
+}
+document.querySelectorAll('#fuente button').forEach(b => b.onclick = () => {
+  detener(); fuente = b.dataset.f; recientes = []; pintarVivo(); $('#alarma').innerHTML = ''; $('#visor').classList.remove('alarma');
+  document.querySelectorAll('#fuente button').forEach(x => x.classList.toggle('on', x === b));
+  $('#btnAccion').textContent = {foto: 'Elegir foto', video: 'Elegir video', camara: 'Iniciar cámara'}[fuente];
+});
+$('#btnAccion').onclick = async () => {
+  if (fuente === 'foto') $('#archivo').click();
+  else if (fuente === 'video') $('#archivoVideo').click();
+  else {
+    try {
+      flujo = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 1280}}});
+      vid.srcObject = flujo; await vid.play(); mostrar('vid'); iniciarCiclo();
+    } catch (e) { $('#res').innerHTML = `<p style="color:var(--bad)">No se pudo acceder a la cámara: ${e.message}</p>`; }
+  }
+};
+$('#archivo').onchange = e => { const f = e.target.files[0]; if (!f) return; img.src = URL.createObjectURL(f); mostrar('img'); analizar(f, f.name, 'foto'); e.target.value = ''; };
+$('#archivoVideo').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; detener();
+  vid.src = URL.createObjectURL(f); vid.loop = false; mostrar('vid');
+  try { await vid.play(); } catch (err) {
+    mostrar(null); $('#res').innerHTML = `<p style="color:var(--bad)"><b>Este navegador no pudo reproducir «${f.name}».</b></p><p class="muted">Usa un video MP4 (H.264) o WebM. Los archivos AVI no se reproducen en el navegador. En la carpeta data/prueba_propia hay versiones listas: a1_normal_01_demo.webm y a1_falla_real_01_demo.webm.</p>`;
+    e.target.value = ''; return;
+  }
+  iniciarCiclo();
+  vid.onended = () => detener(); e.target.value = '';
+};
+$('#btnParar').onclick = detener;
+function iniciarCiclo() {
+  $('#btnParar').disabled = false; recientes = [];
+  const paso = () => {
+    if (ocupado || vid.readyState < 2) return;
+    const c = document.createElement('canvas'), k = Math.min(1, 640 / vid.videoWidth);
+    c.width = vid.videoWidth * k; c.height = vid.videoHeight * k; c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+    c.toBlob(b => analizar(b, `captura_${Date.now()}.jpg`, fuente), 'image/jpeg', 0.9);
+  };
+  paso(); timer = setInterval(paso, +$('#intervalo').value);
+}
+async function analizar(blob, nombre, origen) {
+  ocupado = true;
+  try {
+    const fd = new FormData(); fd.append('imagen', blob, nombre); fd.append('origen', origen); fd.append('impresora', $('#impresora').value);
+    const t0 = performance.now();
+    const r = await fetch('/api/predecir', {method: 'POST', body: fd}); const d = await r.json();
+    if (!r.ok) { $('#res').innerHTML = `<p style="color:var(--bad)">Error: ${d.detail}</p>`; return; }
+    const p = d.probabilidad_falla;
+    $('#res').innerHTML = `
+      <div class="lectura">
+        <div><div class="muted">Probabilidad de falla</div><div class="prob" style="color:${colorP(p)}">${es1(p * 100)}<small>%</small></div></div>
+        <div><div class="veredicto">${d.prediccion ? 'Posible falla: revisa la impresión' : 'Impresión normal'}</div>
+        <div style="margin-top:6px"><span class="badge b-${d.nivel_riesgo}">Riesgo ${d.nivel_riesgo.toLowerCase()}</span></div></div>
+      </div>
+      <div class="bar"><div class="fill" style="width:${Math.max(p * 100, 1)}%;background:${colorP(p)}"></div><div class="th" style="left:${d.umbral * 100}%" title="Umbral de decisión"></div></div>
+      <div class="muted">Umbral de decisión: ${es1(d.umbral * 100)} %. Respuesta en ${(performance.now() - t0).toFixed(0)} ms. Registro n.º ${d.id}.</div>
+      ${d.calidad.avisos.map(a => `<div class="aviso">${a}</div>`).join('')}`;
+    $('#hud').style.display = 'flex'; $('#hudTxt').textContent = `${es1(p * 100)} % · ${d.prediccion ? 'posible falla' : 'normal'}`;
+    $('#hud').querySelector('i').style.background = colorP(p);
+    recientes.push({id: d.id, p, pred: d.prediccion}); if (recientes.length > 30) recientes.shift();
+    pintarVivo();
+    if (origen !== 'foto' && origen !== 'ejemplo') {
+      const ult = recientes.slice(-5), n = ult.filter(x => x.pred).length, al = ult.length >= 3 && n >= 3;
+      const celdas = Array.from({length: 5}, (_, i) => { const x = ult[i - (5 - ult.length)]; return `<i class="${x ? (x.pred ? 'si' : 'no') : ''}"></i>`; }).join('');
+      $('#alarma').innerHTML = `<div class="pers ${al ? 'alarma' : ''}"><div class="fila"><div class="celdas" title="Últimas 5 capturas; en rojo las que superan el umbral">${celdas}</div>
+        <div><b>${al ? 'Alarma: pausa la impresión' : 'Sin alarma'}</b><div class="muted">${n} de las últimas ${ult.length} capturas superan el umbral. La alarma se activa con 3 de 5.</div></div></div></div>`;
+      $('#visor').classList.toggle('alarma', al);
+    } else { $('#alarma').innerHTML = ''; $('#visor').classList.remove('alarma'); }
+  } finally { ocupado = false; }
+}
+function pintarVivo() {
+  charts.v && charts.v.destroy();
+  charts.v = new Chart($('#chVivo'), {type: 'bar', data: {labels: recientes.map(x => '#' + x.id), datasets: [
+    {data: recientes.map(x => x.p), backgroundColor: recientes.map(x => x.pred ? '#CB3A2A' : '#B9C3CE'), borderRadius: 2},
+    {type: 'line', data: recientes.map(() => INFO ? INFO.umbral : 0.5), borderColor: '#16202C', borderWidth: 1, borderDash: [5, 4], pointRadius: 0}]},
+    options: {animation: false, plugins: {legend: {display: false}}, scales: {y: {min: 0, max: 1, ticks: {callback: v => (v * 100) + '%'}}, x: {grid: {display: false}, ticks: {display: false}}}}});
+}
+async function cargarEjemplos() {
+  const ej = await fetch('/api/ejemplos').then(r => r.json());
+  $('#ejs').innerHTML = ej.length ? ej.map(n => `<img src="/api/ejemplos/${encodeURIComponent(n)}" data-n="${n}" title="${n.startsWith('falla') ? 'Etiqueta real: falla' : 'Etiqueta real: normal'}">`).join('') : '<span class="muted">No hay ejemplos disponibles.</span>';
+  document.querySelectorAll('#ejs img').forEach(el => el.onclick = async () => {
+    detener(); const b = await fetch(el.src).then(r => r.blob()); img.src = el.src; mostrar('img'); analizar(b, el.dataset.n, 'ejemplo');
+  });
+}
+
+// ---------- Historial ----------
+async function cargarHist() {
+  const [h, s] = await Promise.all([fetch('/api/predicciones').then(r => r.json()), fetch('/api/predicciones/estadisticas').then(r => r.json())]);
+  $('#kpisHist').innerHTML = [['Imágenes analizadas', s.total], ['Alertas de falla', s.alertas], ['Probabilidad media', pct(s.prob_media)],
+    ['Aciertos (con etiqueta real)', s.con_etiqueta ? `${s.aciertos}/${s.con_etiqueta} (${pct(s.exactitud_en_vivo)})` : '—']]
+    .map(([l, v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const ult = h.slice(0, 80).reverse();
+  charts.h && charts.h.destroy();
+  charts.h = new Chart($('#chHist'), {type: 'bar', data: {labels: ult.map(x => '#' + x.id), datasets: [
+    {data: ult.map(x => x.probabilidad), backgroundColor: ult.map(x => x.prediccion ? '#CB3A2A' : '#B9C3CE'), borderRadius: 2},
+    {type: 'line', data: ult.map(() => INFO.umbral), borderColor: '#16202C', borderWidth: 1, borderDash: [5, 4], pointRadius: 0}]},
+    options: {plugins: {legend: {display: false}}, scales: {y: {min: 0, max: 1, ticks: {callback: v => (v * 100) + '%'}}, x: {grid: {display: false}}}}});
+  $('#tblHist').innerHTML = `<tr><th>#</th><th>Imagen</th><th>Fecha</th><th>Impresora</th><th>Origen</th><th class="n">P(falla)</th><th>Riesgo</th><th>Real</th><th>Resultado</th><th>Avisos</th></tr>` +
+    h.map(x => `<tr><td>${x.id}</td><td><img src="/capturas/${x.miniatura}" alt=""></td><td>${x.fecha.replace('T', ' ')}</td><td>${x.impresora || ''}</td><td>${x.origen}</td>
+      <td class="n">${pct(x.probabilidad)}</td><td><span class="badge b-${x.nivel}">${x.nivel.toLowerCase()}</span></td>
+      <td>${x.falla_real == null ? '' : x.falla_real ? 'Falla' : 'Normal'}</td>
+      <td>${x.falla_real == null ? '' : x.falla_real === x.prediccion ? 'Acierto' : '<b style="color:var(--bad)">Error</b>'}</td><td class="muted">${x.avisos.join('; ')}</td></tr>`).join('');
+}
+$('#btnBorrar').onclick = async () => { await fetch('/api/predicciones', {method: 'DELETE'}); cargarHist(); };
+$('#btnCsv').onclick = async () => {
+  const h = await fetch('/api/predicciones?limite=5000').then(r => r.json());
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const filas = [['id', 'fecha', 'impresora', 'origen', 'probabilidad_falla', 'prediccion', 'nivel_riesgo', 'falla_real', 'avisos']].concat(
+    h.map(x => [x.id, x.fecha, x.impresora, x.origen, x.probabilidad, x.prediccion ? 1 : 0, x.nivel, x.falla_real == null ? '' : (x.falla_real ? 1 : 0), x.avisos.join('; ')]));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + filas.map(f => f.map(q).join(',')).join('\n')], {type: 'text/csv'}));
+  a.download = 'historial_predicciones.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+// ---------- Métricas del modelo ----------
+let pintado = false;
+function pintarModelo() {
+  if (pintado) return; pintado = true;
+  const m = INFO.metricas, te = m['Prueba'], hp = INFO.hiperparametros, ds = INFO.dataset;
+  $('#umb').textContent = pct(INFO.umbral);
+  $('#kpisMod').innerHTML = [['F1 (prueba)', fmt(te.f1)], ['Sensibilidad / recall', fmt(te.recall)], ['Precisión', fmt(te.precision)], ['ROC-AUC', fmt(te.roc_auc)]]
+    .map(([l, v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const cols = ['accuracy', 'precision', 'recall', 'f1', 'roc_auc', 'pr_auc'];
+  $('#tblMet').innerHTML = `<tr><th>Conjunto</th>${cols.map(c => `<th class="n">${({accuracy: 'Exactitud', precision: 'Precisión', recall: 'Recall', f1: 'F1', roc_auc: 'ROC-AUC', pr_auc: 'PR-AUC'})[c]}</th>`).join('')}</tr>` +
+    Object.entries(m).map(([k, v]) => `<tr><td>${k}</td>${cols.map(c => `<td class="n">${fmt(v[c])}</td>`).join('')}</tr>`).join('');
+  $('#infoMod').innerHTML = `Modelo: <b>${INFO.modelo}</b>, entrenado el ${INFO.fecha_entrenamiento}. Inferencia con ONNX: unos ${fmt(INFO.onnx.latencia_ms, 0)} ms por imagen.`;
+  const c = INFO.matriz_confusion_prueba, mx = Math.max(...c.flat(), 1);
+  const cell = (v, good) => `<div style="background:${good ? `rgba(36,71,214,${.15 + .85 * v / mx})` : `rgba(203,58,42,${v ? .25 + .6 * v / mx : .08})`};color:${good && v / mx > .5 ? '#fff' : '#16202C'};font-size:20px;font-weight:700">${v}</div>`;
+  $('#cm').innerHTML = `<div></div><div class="h">Pred. normal</div><div class="h">Pred. falla</div><div class="h">Real normal</div>${cell(c[0][0], 1)}${cell(c[0][1], 0)}<div class="h">Real falla</div>${cell(c[1][0], 0)}${cell(c[1][1], 1)}`;
+  const hi = INFO.historia;
+  new Chart($('#chLC'), {type: 'line', data: {labels: hi.epoca, datasets: [
+    {label: 'Pérdida entrenamiento', data: hi.perdida_train, borderColor: '#2447D6', tension: .2},
+    {label: 'Pérdida validación', data: hi.perdida_val, borderColor: '#CB3A2A', tension: .2},
+    {label: 'F1 validación', data: hi.f1_val, borderColor: '#16202C', borderDash: [5, 4], tension: .2, yAxisID: 'y2'}]},
+    options: {scales: {x: {title: {display: true, text: 'Época'}}, y: {title: {display: true, text: 'Pérdida'}}, y2: {position: 'right', min: 0, max: 1, grid: {display: false}, title: {display: true, text: 'F1'}}}}});
+  const b = Object.entries(INFO.lineas_base).map(([k, v]) => [k.replace(' (HSV+HOG)', '').replace(' + reg. logística', ''), v.f1_cv, 0]);
+  b.push(['Ajuste fino (validación)', m['Validación'].f1, 1], ['Ajuste fino (prueba)', te.f1, 1]);
+  new Chart($('#chBase'), {type: 'bar', data: {labels: b.map(x => x[0]), datasets: [{data: b.map(x => x[1]), backgroundColor: b.map(x => x[2] ? '#2447D6' : '#B9C3CE')}]},
+    options: {indexAxis: 'y', plugins: {legend: {display: false}}, scales: {x: {min: 0, max: 1}, y: {grid: {display: false}}}}});
+  new Chart($('#chROC'), {type: 'scatter', data: {datasets: [
+    {label: 'ROC', data: INFO.roc.fpr.map((x, i) => ({x, y: INFO.roc.tpr[i]})), showLine: true, borderColor: '#CB3A2A', pointRadius: 0},
+    {label: 'Azar', data: [{x: 0, y: 0}, {x: 1, y: 1}], showLine: true, borderColor: '#B9C3CE', borderDash: [5, 4], pointRadius: 0}]},
+    options: {scales: {x: {min: 0, max: 1, title: {display: true, text: 'Tasa de falsos positivos'}}, y: {min: 0, max: 1, title: {display: true, text: 'Tasa de verdaderos positivos'}}}}});
+  const pt = INFO.por_tipo;
+  new Chart($('#chTipo'), {type: 'bar', data: {labels: pt.map(x => `${x.tipo_falla} (n=${x['imágenes']})`), datasets: [{data: pt.map(x => x.exactitud), backgroundColor: pt.map(x => x.tipo_falla === 'normal' ? '#2447D6' : '#CB3A2A')}]},
+    options: {indexAxis: 'y', plugins: {legend: {display: false}}, scales: {x: {min: 0, max: 1}, y: {grid: {display: false}}}}});
+  const fila = (k, v) => `<tr><td>${k}</td><td class="n">${v}</td></tr>`;
+  $('#tblHp').innerHTML = fila('Arquitectura', 'MobileNetV3-Large') + fila('Tasa de aprendizaje', Number(hp.lr).toExponential(2)) + fila('Decaimiento de pesos', Number(hp.weight_decay).toExponential(2)) +
+    fila('Dropout', hp.dropout) + fila('Bloques descongelados', hp.descongelar) + fila('Suavizado de etiquetas', hp.label_smoothing) + fila('Optimizador / planificador', `${hp.optimizador} / ${hp.planificador}`) +
+    fila('Tamaño de lote', hp.batch) + fila('Épocas (mejor)', `${hp.epocas_entrenadas} (${hp.mejor_epoca})`) +
+    fila('Parámetros entrenables', `${hp.parametros_entrenables.toLocaleString('es')} de ${hp.parametros_totales.toLocaleString('es')}`) + fila('Umbral de decisión', fmt(INFO.umbral));
+  $('#tblDs').innerHTML = fila('Imágenes', ds.imagenes.toLocaleString('es')) + fila('Con falla', `${ds.fallas} (${pct(ds.fallas / ds.imagenes)})`) + fila('Videos / fuentes', ds.videos) +
+    ds.fuentes.map(i => fila('Fuente: ' + i.fuente, `${i.total} imágenes`)).join('') + Object.entries(ds.particion).map(([k, v]) => fila(k, `${v.imagenes} imágenes · ${v.videos} videos`)).join('');
+}
+
+// ---------- Lote ----------
+async function lote(archivos) {
+  if (!archivos.length) return;
+  const fd = new FormData(); archivos.forEach(([b, n]) => fd.append('imagenes', b, n)); fd.append('impresora', $('#impresora').value);
+  $('#resLote').innerHTML = '<p class="muted">Procesando…</p>';
+  const r = await fetch('/api/predecir/lote', {method: 'POST', body: fd}); const d = await r.json();
+  if (!r.ok) { $('#resLote').innerHTML = `<p style="color:var(--bad)">${d.detail}</p>`; return; }
+  $('#resLote').innerHTML = `<p><b>${d.procesadas}</b> imágenes procesadas · <b style="color:var(--bad)">${d.alertas}</b> con alerta de falla.</p>
+    <div class="scroll"><table><tr><th>#</th><th>Imagen</th><th>Archivo</th><th class="n">P(falla)</th><th>Riesgo</th><th>Avisos</th></tr>${d.resultados.map(x =>
+      `<tr><td>${x.id}</td><td><img src="${x.miniatura}" alt=""></td><td>${x.archivo}</td><td class="n">${pct(x.probabilidad_falla)}</td><td><span class="badge b-${x.nivel_riesgo}">${x.nivel_riesgo.toLowerCase()}</span></td><td class="muted">${x.calidad.avisos.join('; ')}</td></tr>`).join('')}</table></div>`;
+}
+$('#btnLote').onclick = () => lote([...$('#lotes').files].map(f => [f, f.name]));
+$('#btnLoteEj').onclick = async () => {
+  const ej = await fetch('/api/ejemplos').then(r => r.json());
+  lote(await Promise.all(ej.map(async n => [await fetch('/api/ejemplos/' + encodeURIComponent(n)).then(r => r.blob()), n])));
+};
+
+(async () => {
+  try {
+    INFO = await fetch('/api/modelo/metricas').then(r => r.json());
+    $('#estado').classList.add('ok'); $('#estado').querySelector('span').textContent = 'Servicio en línea'; pintarVivo(); cargarEjemplos();
+  } catch (e) { $('#estado').classList.add('mal'); $('#estado').querySelector('span').textContent = 'Sin conexión con la API'; }
+})();
+</script>
+</body>
+</html>

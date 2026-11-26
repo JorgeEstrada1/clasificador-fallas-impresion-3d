@@ -1,0 +1,1015 @@
+{
+ "modelo": "MobileNetV3-Large (ajuste fino)",
+ "fecha_entrenamiento": "2026-11-22 22:15",
+ "umbral": 0.5481,
+ "entrada": {
+  "tam": 224,
+  "redimension": 256,
+  "media": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "desv": [
+   0.229,
+   0.224,
+   0.225
+  ]
+ },
+ "hiperparametros": {
+  "lr": 0.00019,
+  "weight_decay": 0.00218,
+  "dropout": 0.4,
+  "descongelar": 2,
+  "label_smoothing": 0.0,
+  "optimizador": "AdamW",
+  "planificador": "coseno",
+  "batch": 32,
+  "epocas_entrenadas": 7,
+  "mejor_epoca": 3,
+  "parametros_totales": 4204594,
+  "parametros_entrenables": 3412106
+ },
+ "metricas": {
+  "Entrenamiento": {
+   "accuracy": 0.9703,
+   "precision": 1.0,
+   "recall": 0.96164,
+   "f1": 0.98044,
+   "roc_auc": 0.99836,
+   "pr_auc": 0.99955
+  },
+  "Validación": {
+   "accuracy": 0.97959,
+   "precision": 0.96154,
+   "recall": 1.0,
+   "f1": 0.98039,
+   "roc_auc": 0.99167,
+   "pr_auc": 0.99164
+  },
+  "Prueba": {
+   "accuracy": 0.89796,
+   "precision": 0.85714,
+   "recall": 0.96,
+   "f1": 0.90566,
+   "roc_auc": 0.97167,
+   "pr_auc": 0.98173
+  }
+ },
+ "matriz_confusion_prueba": [
+  [
+   20,
+   4
+  ],
+  [
+   1,
+   24
+  ]
+ ],
+ "lineas_base": {
+  "Regresión logística (HSV+HOG)": {
+   "f1_cv": 0.88003,
+   "f1_std": 0.02103,
+   "combinaciones": 4,
+   "mejores": {
+    "C": 0.01
+   }
+  },
+  "SVM RBF (HSV+HOG)": {
+   "f1_cv": 0.91931,
+   "f1_std": 0.02226,
+   "combinaciones": 6,
+   "mejores": {
+    "C": 10,
+    "gamma": "scale"
+   }
+  },
+  "Random Forest (HSV+HOG)": {
+   "f1_cv": 0.90108,
+   "f1_std": 0.01482,
+   "combinaciones": 4,
+   "mejores": {
+    "max_depth": 10,
+    "min_samples_leaf": 3,
+    "n_estimators": 200
+   }
+  },
+  "MobileNetV3 congelada + reg. logística": {
+   "f1_cv": 0.95812,
+   "f1_std": 0.01574,
+   "combinaciones": 5,
+   "mejores": {
+    "C": 10
+   }
+  }
+ },
+ "validacion_candidatos": {
+  "MobileNetV3 ajuste fino (Random Search)": {
+   "accuracy": 0.97959,
+   "precision": 0.96154,
+   "recall": 1.0,
+   "f1": 0.98039,
+   "roc_auc": 0.99167,
+   "pr_auc": 0.99164
+  },
+  "MobileNetV3 congelada + reg. logística (Grid Search)": {
+   "accuracy": 0.89796,
+   "precision": 0.83333,
+   "recall": 1.0,
+   "f1": 0.90909,
+   "roc_auc": 0.98333,
+   "pr_auc": 0.98288
+  }
+ },
+ "random_search": {
+  "ensayos": [
+   {
+    "descongelar": 2,
+    "dropout": 0.4,
+    "label_smoothing": 0.0,
+    "lr": 0.00019,
+    "weight_decay": 0.00218,
+    "f1_val": 0.98039,
+    "perdida_val": 0.13981,
+    "segundos": 54.82642
+   },
+   {
+    "descongelar": 2,
+    "dropout": 0.4,
+    "label_smoothing": 0.1,
+    "lr": 0.00283,
+    "weight_decay": 0.00025,
+    "f1_val": 0.98039,
+    "perdida_val": 0.16881,
+    "segundos": 54.02974
+   },
+   {
+    "descongelar": 3,
+    "dropout": 0.4,
+    "label_smoothing": 0.1,
+    "lr": 0.00047,
+    "weight_decay": 0.00227,
+    "f1_val": 0.96,
+    "perdida_val": 0.1238,
+    "segundos": 65.33679
+   },
+   {
+    "descongelar": 0,
+    "dropout": 0.4,
+    "label_smoothing": 0.05,
+    "lr": 0.0006,
+    "weight_decay": 0.0002,
+    "f1_val": 0.96,
+    "perdida_val": 0.25051,
+    "segundos": 43.08597
+   },
+   {
+    "descongelar": 0,
+    "dropout": 0.3,
+    "label_smoothing": 0.05,
+    "lr": 0.00017,
+    "weight_decay": 1e-05,
+    "f1_val": 0.94118,
+    "perdida_val": 0.41822,
+    "segundos": 37.03208
+   },
+   {
+    "descongelar": 3,
+    "dropout": 0.2,
+    "label_smoothing": 0.05,
+    "lr": 0.0001,
+    "weight_decay": 0.00948,
+    "f1_val": 0.93878,
+    "perdida_val": 0.2047,
+    "segundos": 68.93967
+   },
+   {
+    "descongelar": 3,
+    "dropout": 0.1,
+    "label_smoothing": 0.1,
+    "lr": 0.00011,
+    "weight_decay": 0.00812,
+    "f1_val": 0.93878,
+    "perdida_val": 0.21384,
+    "segundos": 66.41706
+   },
+   {
+    "descongelar": 0,
+    "dropout": 0.3,
+    "label_smoothing": 0.1,
+    "lr": 0.00039,
+    "weight_decay": 1e-05,
+    "f1_val": 0.93878,
+    "perdida_val": 0.30447,
+    "segundos": 43.5772
+   }
+  ],
+  "n": 8,
+  "epocas": 4,
+  "minutos": 7.22088
+ },
+ "historia": {
+  "epoca": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "perdida_train": [
+   0.54764,
+   0.29072,
+   0.1751,
+   0.10536,
+   0.05177,
+   0.06215,
+   0.0324
+  ],
+  "perdida_val": [
+   0.24938,
+   0.1632,
+   0.12999,
+   0.13221,
+   0.1431,
+   0.13953,
+   0.14914
+  ],
+  "f1_val": [
+   0.94118,
+   0.98039,
+   0.98039,
+   0.98039,
+   0.98039,
+   0.96,
+   0.98039
+  ],
+  "auc_val": [
+   0.98667,
+   0.99167,
+   0.99167,
+   0.98833,
+   0.98,
+   0.985,
+   0.975
+  ]
+ },
+ "minutos_entrenamiento_final": 1.50877,
+ "roc": {
+  "fpr": [
+   0.0,
+   0.0,
+   0.0,
+   0.04167,
+   0.04167,
+   0.625,
+   0.625,
+   1.0
+  ],
+  "tpr": [
+   0.0,
+   0.04,
+   0.88,
+   0.88,
+   0.96,
+   0.96,
+   1.0,
+   1.0
+  ]
+ },
+ "por_tipo": [
+  {
+   "tipo_falla": "espagueti",
+   "imágenes": 25.0,
+   "aciertos": 24.0,
+   "exactitud": 0.96,
+   "prob. media de falla": 0.914
+  },
+  {
+   "tipo_falla": "normal",
+   "imágenes": 24.0,
+   "aciertos": 20.0,
+   "exactitud": 0.833,
+   "prob. media de falla": 0.2
+  }
+ ],
+ "por_fuente": [
+  {
+   "fuente": "Kim et al. (2022)",
+   "imágenes": 49.0,
+   "fallas": 25.0,
+   "exactitud": 0.898,
+   "f1": 0.906
+  }
+ ],
+ "por_video": [
+  {
+   "video": "kim_0001",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.249,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0003",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 0.0,
+   "prob. media de falla": 0.836,
+   "voto mayoritario correcto": 0.0
+  },
+  {
+   "video": "kim_0005",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.13,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0007",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.177,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0013",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.062,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0021",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.002,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0033",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.002,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0049",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.32,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0058",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 0.0,
+   "prob. media de falla": 0.548,
+   "voto mayoritario correcto": 0.0
+  },
+  {
+   "video": "kim_0072",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.222,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0077",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.124,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0083",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.084,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0087",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.017,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0089",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.087,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0102",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.059,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0103",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 0.0,
+   "prob. media de falla": 0.579,
+   "voto mayoritario correcto": 0.0
+  },
+  {
+   "video": "kim_0106",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.311,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0107",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.01,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0122",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.039,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0125",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.13,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0129",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.016,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0147",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.001,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0149",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.097,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0160",
+   "clase": "ok",
+   "imágenes": 1.0,
+   "exactitud": 0.0,
+   "prob. media de falla": 0.689,
+   "voto mayoritario correcto": 0.0
+  },
+  {
+   "video": "kim_0162",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.998,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0171",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.891,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0172",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.871,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0180",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.69,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0198",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.947,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0219",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.993,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0233",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.977,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0240",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 0.0,
+   "prob. media de falla": 0.063,
+   "voto mayoritario correcto": 0.0
+  },
+  {
+   "video": "kim_0244",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.978,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0247",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.848,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0250",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.994,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0257",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.973,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0258",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.997,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0273",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.994,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0276",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.996,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0281",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.994,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0288",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.987,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0291",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.948,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0294",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.983,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0296",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.966,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0297",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.825,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0305",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.996,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0309",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.953,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0319",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.993,
+   "voto mayoritario correcto": 1.0
+  },
+  {
+   "video": "kim_0325",
+   "clase": "falla",
+   "imágenes": 1.0,
+   "exactitud": 1.0,
+   "prob. media de falla": 0.979,
+   "voto mayoritario correcto": 1.0
+  }
+ ],
+ "errores": {
+  "total": 5,
+  "falsos_negativos": 1,
+  "falsos_positivos": 4,
+  "detalle": [
+   {
+    "clase": "falla",
+    "tipo_falla": "espagueti",
+    "video": "kim_0240",
+    "n": 1
+   },
+   {
+    "clase": "ok",
+    "tipo_falla": "normal",
+    "video": "kim_0003",
+    "n": 1
+   },
+   {
+    "clase": "ok",
+    "tipo_falla": "normal",
+    "video": "kim_0058",
+    "n": 1
+   },
+   {
+    "clase": "ok",
+    "tipo_falla": "normal",
+    "video": "kim_0103",
+    "n": 1
+   },
+   {
+    "clase": "ok",
+    "tipo_falla": "normal",
+    "video": "kim_0160",
+    "n": 1
+   }
+  ]
+ },
+ "dataset": {
+  "imagenes": 603,
+  "fallas": 441,
+  "videos": 603,
+  "videos_por_clase": {
+   "falla": 441,
+   "ok": 162
+  },
+  "fuentes": [
+   {
+    "fuente": "Kim et al. (2022)",
+    "ok": 161,
+    "falla": 166,
+    "total": 327
+   },
+   {
+    "fuente": "Roboflow 3Dprinting v6",
+    "ok": 1,
+    "falla": 275,
+    "total": 276
+   }
+  ],
+  "tipos_falla": {
+   "sin especificar": 275,
+   "espagueti": 166
+  },
+  "resoluciones": {
+   "416x416": 276,
+   "640x360": 20,
+   "640x361": 14,
+   "640x480": 9
+  },
+  "imagenes_por_video": {
+   "mediana": 1,
+   "min": 1,
+   "max": 1
+  },
+  "particion": {
+   "Entrenamiento": {
+    "imagenes": 505,
+    "fallas": 391,
+    "videos": 505,
+    "pct_falla": 77.4
+   },
+   "Validación": {
+    "imagenes": 49,
+    "fallas": 25,
+    "videos": 49,
+    "pct_falla": 51.0
+   },
+   "Prueba": {
+    "imagenes": 49,
+    "fallas": 25,
+    "videos": 49,
+    "pct_falla": 51.0
+   }
+  },
+  "pliegues_cv": 5,
+  "descriptores": [
+   {
+    "variable": "brillo",
+    "estadistico": "mean",
+    "falla": 119.73,
+    "ok": 140.85
+   },
+   {
+    "variable": "brillo",
+    "estadistico": "std",
+    "falla": 50.62,
+    "ok": 37.28
+   },
+   {
+    "variable": "brillo",
+    "estadistico": "min",
+    "falla": 5.98,
+    "ok": 55.03
+   },
+   {
+    "variable": "brillo",
+    "estadistico": "median",
+    "falla": 122.2,
+    "ok": 141.01
+   },
+   {
+    "variable": "brillo",
+    "estadistico": "max",
+    "falla": 248.4,
+    "ok": 232.34
+   },
+   {
+    "variable": "saturacion",
+    "estadistico": "mean",
+    "falla": 80.53,
+    "ok": 87.19
+   },
+   {
+    "variable": "saturacion",
+    "estadistico": "std",
+    "falla": 49.67,
+    "ok": 47.35
+   },
+   {
+    "variable": "saturacion",
+    "estadistico": "min",
+    "falla": 0.0,
+    "ok": 0.0
+   },
+   {
+    "variable": "saturacion",
+    "estadistico": "median",
+    "falla": 72.63,
+    "ok": 80.08
+   },
+   {
+    "variable": "saturacion",
+    "estadistico": "max",
+    "falla": 224.82,
+    "ok": 224.34
+   },
+   {
+    "variable": "contraste",
+    "estadistico": "mean",
+    "falla": 53.16,
+    "ok": 59.56
+   },
+   {
+    "variable": "contraste",
+    "estadistico": "std",
+    "falla": 14.09,
+    "ok": 14.05
+   },
+   {
+    "variable": "contraste",
+    "estadistico": "min",
+    "falla": 9.43,
+    "ok": 31.48
+   },
+   {
+    "variable": "contraste",
+    "estadistico": "median",
+    "falla": 53.56,
+    "ok": 59.23
+   },
+   {
+    "variable": "contraste",
+    "estadistico": "max",
+    "falla": 88.56,
+    "ok": 110.98
+   },
+   {
+    "variable": "densidad_bordes",
+    "estadistico": "mean",
+    "falla": 9.23,
+    "ok": 6.04
+   },
+   {
+    "variable": "densidad_bordes",
+    "estadistico": "std",
+    "falla": 5.89,
+    "ok": 3.63
+   },
+   {
+    "variable": "densidad_bordes",
+    "estadistico": "min",
+    "falla": 1.16,
+    "ok": 1.21
+   },
+   {
+    "variable": "densidad_bordes",
+    "estadistico": "median",
+    "falla": 7.35,
+    "ok": 5.31
+   },
+   {
+    "variable": "densidad_bordes",
+    "estadistico": "max",
+    "falla": 30.62,
+    "ok": 22.25
+   },
+   {
+    "variable": "nitidez_log",
+    "estadistico": "mean",
+    "falla": 2.76,
+    "ok": 2.48
+   },
+   {
+    "variable": "nitidez_log",
+    "estadistico": "std",
+    "falla": 0.47,
+    "ok": 0.47
+   },
+   {
+    "variable": "nitidez_log",
+    "estadistico": "min",
+    "falla": 1.51,
+    "ok": 1.44
+   },
+   {
+    "variable": "nitidez_log",
+    "estadistico": "median",
+    "falla": 2.7,
+    "ok": 2.47
+   },
+   {
+    "variable": "nitidez_log",
+    "estadistico": "max",
+    "falla": 4.02,
+    "ok": 3.76
+   }
+  ],
+  "correlacion_falla": {
+   "brillo": -0.19407,
+   "saturacion": -0.06019,
+   "contraste": -0.19791,
+   "densidad_bordes": 0.25509,
+   "nitidez_log": 0.25601
+  },
+  "atipicos": [
+   {
+    "variable": "brillo",
+    "atípicos": 0.0,
+    "%": 0.0,
+    "% falla en atípicos": null
+   },
+   {
+    "variable": "saturacion",
+    "atípicos": 3.0,
+    "%": 0.5,
+    "% falla en atípicos": 66.7
+   },
+   {
+    "variable": "contraste",
+    "atípicos": 5.0,
+    "%": 0.83,
+    "% falla en atípicos": 20.0
+   },
+   {
+    "variable": "densidad_bordes",
+    "atípicos": 36.0,
+    "%": 5.97,
+    "% falla en atípicos": 94.4
+   },
+   {
+    "variable": "nitidez_log",
+    "atípicos": 9.0,
+    "%": 1.49,
+    "% falla en atípicos": 77.8
+   }
+  ],
+  "atipicos_brillo_nitidez": 9
+ },
+ "onnx": {
+  "latencia_ms": 6.70191,
+  "dif_max_pytorch": 0.0,
+  "mb": 16.80666
+ },
+ "arquitectura": [
+  {
+   "bloques descongelados": 0,
+   "parámetros entrenables": 2562,
+   "% del total": 0.1
+  },
+  {
+   "bloques descongelados": 1,
+   "parámetros entrenables": 1388162,
+   "% del total": 33.0
+  },
+  {
+   "bloques descongelados": 2,
+   "parámetros entrenables": 3412106,
+   "% del total": 81.2
+  },
+  {
+   "bloques descongelados": 3,
+   "parámetros entrenables": 4012650,
+   "% del total": 95.4
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+# Entorno y temporales de Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Datos que el servicio genera al ejecutarse
+*.db
+capturas/
+
+# Fuentes públicas sin procesar (se descargan con src/importar_publicos.py)
+data/publicos/
